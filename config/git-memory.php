@@ -49,4 +49,11 @@ return [
         'commits_limit_per_branch' => (int) env('GIT_MEMORY_SYNC_COMMITS_LIMIT', 50),
         'lock_seconds' => (int) env('GIT_MEMORY_SYNC_LOCK_SECONDS', 60),
     ],
+
+    'sessions' => [
+        'stale_after_minutes' => (int) env('GIT_MEMORY_SESSION_STALE_MINUTES', 240),
+        'resume_recent_notes_limit' => (int) env('GIT_MEMORY_RESUME_NOTES_LIMIT', 10),
+        'resume_recent_commits_limit' => (int) env('GIT_MEMORY_RESUME_COMMITS_LIMIT', 10),
+        'resume_recent_events_limit' => (int) env('GIT_MEMORY_RESUME_EVENTS_LIMIT', 15),
+    ],
 ];

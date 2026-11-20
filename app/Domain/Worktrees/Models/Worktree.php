@@ -6,6 +6,7 @@ namespace App\Domain\Worktrees\Models;
 
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Repositories\Models\Repository;
+use App\Domain\Sessions\Models\Session;
 use Carbon\CarbonImmutable;
 use Database\Factories\WorktreeFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property string $id
@@ -69,5 +71,14 @@ class Worktree extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * @return HasMany<Session, $this>
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(Session::class, 'worktree_id')
+            ->orderByDesc('started_at');
     }
 }

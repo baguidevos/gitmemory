@@ -7,6 +7,7 @@ namespace App\Domain\Notes\Models;
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Memory\Enums\MemorySource;
 use App\Domain\Notes\Enums\NoteType;
+use App\Domain\Sessions\Models\Session;
 use Carbon\CarbonImmutable;
 use Database\Factories\NoteFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property string $id
  * @property string $branch_id
+ * @property string|null $session_id
  * @property string|null $title
  * @property string $content
  * @property NoteType $type
@@ -35,6 +37,7 @@ class Note extends Model
 
     protected $fillable = [
         'branch_id',
+        'session_id',
         'title',
         'content',
         'type',
@@ -58,5 +61,13 @@ class Note extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class);
+    }
+
+    /**
+     * @return BelongsTo<Session, $this>
+     */
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(Session::class, 'session_id');
     }
 }

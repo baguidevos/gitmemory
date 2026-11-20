@@ -10,6 +10,7 @@ use App\Domain\Memory\Enums\MemorySource;
 use App\Domain\Memory\Exceptions\MemoryException;
 use App\Domain\Notes\Enums\NoteType;
 use App\Domain\Notes\Models\Note;
+use App\Domain\Sessions\Models\Session;
 use Illuminate\Support\Facades\DB;
 
 final class AddBranchNote
@@ -24,6 +25,7 @@ final class AddBranchNote
         NoteType $type = NoteType::General,
         ?string $title = null,
         MemorySource $source = MemorySource::Manual,
+        ?Session $session = null,
     ): Note {
         $trimmedContent = trim($content);
 
@@ -31,11 +33,16 @@ final class AddBranchNote
             throw MemoryException::invalidContent('Note content must not be empty.', 'content');
         }
 
+        if ($session !== null && $session->branch_id !== $branch->id) {
+            throw MemoryException::invalidContent('The specified session does not belong to this branch.', 'session_id');
+        }
+
         $normalizedTitle = $title !== null && trim($title) !== '' ? trim($title) : null;
 
-        return DB::transaction(function () use ($branch, $trimmedContent, $type, $normalizedTitle, $source): Note {
+        return DB::transaction(function () use ($branch, $trimmedContent, $type, $normalizedTitle, $source, $session): Note {
             $note = Note::query()->create([
                 'branch_id' => $branch->id,
+                'session_id' => $session?->id,
                 'title' => $normalizedTitle,
                 'content' => $trimmedContent,
                 'type' => $type,

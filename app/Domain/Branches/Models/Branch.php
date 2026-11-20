@@ -11,6 +11,7 @@ use App\Domain\Commits\Models\Commit;
 use App\Domain\Memory\Models\MemoryVersion;
 use App\Domain\Notes\Models\Note;
 use App\Domain\Repositories\Models\Repository;
+use App\Domain\Sessions\Models\Session;
 use App\Domain\Tasks\Models\Task;
 use App\Domain\Worktrees\Models\Worktree;
 use Carbon\CarbonImmutable;
@@ -148,6 +149,15 @@ class Branch extends Model
     {
         return $this->hasMany(Note::class)
             ->orderByDesc('created_at');
+    }
+
+    /**
+     * @return HasMany<Session, $this>
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(Session::class, 'branch_id')
+            ->orderByDesc('started_at');
     }
 
     public function isDeleted(): bool
