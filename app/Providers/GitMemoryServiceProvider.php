@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Infrastructure\Git\Clients\NativeGitClient;
 use App\Infrastructure\Git\Contracts\GitClientInterface;
+use App\Infrastructure\Search\Contracts\MemorySearchIndexInterface;
+use App\Infrastructure\Search\Fts5MemorySearchIndex;
 use Illuminate\Support\ServiceProvider;
 
 final class GitMemoryServiceProvider extends ServiceProvider
@@ -21,5 +23,7 @@ final class GitMemoryServiceProvider extends ServiceProvider
                 timeoutSeconds: is_numeric($timeout) ? (int) $timeout : 15,
             );
         });
+
+        $this->app->singleton(MemorySearchIndexInterface::class, Fts5MemorySearchIndex::class);
     }
 }

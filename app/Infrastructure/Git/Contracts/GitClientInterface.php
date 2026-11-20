@@ -26,7 +26,7 @@ interface GitClientInterface
     /**
      * @return list<GitBranchRecord>
      */
-    public function getBranches(string $path): array;
+    public function getBranches(string $path, bool $includeRemote = false): array;
 
     /**
      * @return list<GitCommitRecord>

@@ -6,7 +6,12 @@ namespace App\Domain\Branches\Models;
 
 use App\Domain\Branches\Enums\BranchPriority;
 use App\Domain\Branches\Enums\BranchStatus;
+use App\Domain\Commits\Models\BranchCommit;
+use App\Domain\Commits\Models\Commit;
+use App\Domain\Memory\Models\MemoryVersion;
+use App\Domain\Notes\Models\Note;
 use App\Domain\Repositories\Models\Repository;
+use App\Domain\Tasks\Models\Task;
 use App\Domain\Worktrees\Models\Worktree;
 use Carbon\CarbonImmutable;
 use Database\Factories\BranchFactory;
@@ -15,7 +20,9 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property string $id
@@ -95,6 +102,52 @@ class Branch extends Model
     public function worktrees(): HasMany
     {
         return $this->hasMany(Worktree::class);
+    }
+
+    /**
+     * @return BelongsToMany<Commit, $this, BranchCommit>
+     */
+    public function commits(): BelongsToMany
+    {
+        return $this->belongsToMany(Commit::class, 'branch_commits')
+            ->using(BranchCommit::class)
+            ->withPivot(['id', 'observed_at']);
+    }
+
+    /**
+     * @return HasMany<MemoryVersion, $this>
+     */
+    public function memoryVersions(): HasMany
+    {
+        return $this->hasMany(MemoryVersion::class)
+            ->orderByDesc('version');
+    }
+
+    /**
+     * @return HasOne<MemoryVersion, $this>
+     */
+    public function latestMemoryVersion(): HasOne
+    {
+        return $this->hasOne(MemoryVersion::class)->ofMany('version', 'max');
+    }
+
+    /**
+     * @return HasMany<Task, $this>
+     */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class)
+            ->orderBy('position')
+            ->orderBy('created_at');
+    }
+
+    /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class)
+            ->orderByDesc('created_at');
     }
 
     public function isDeleted(): bool

@@ -112,35 +112,48 @@ final class NativeGitClient implements GitClientInterface
     /**
      * @return list<GitBranchRecord>
      */
-    public function getBranches(string $path): array
+    public function getBranches(string $path, bool $includeRemote = false): array
     {
         $resolvedPath = $this->ensureRepositoryDirectory($path);
         $defaultBranch = $this->getDefaultBranch($resolvedPath);
         $mergedBranchNames = $this->readMergedBranchNames($resolvedPath, $defaultBranch);
 
-        $format = '%(refname:short)%1f%(objectname)%1f%(committerdate:iso-strict)%1f%(HEAD)';
-        $output = $this->executeOrFail($resolvedPath, ['for-each-ref', '--format='.$format, 'refs/heads']);
+        $format = '%(refname)%1f%(refname:short)%1f%(objectname)%1f%(committerdate:iso-strict)%1f%(HEAD)%1f%(symref)';
+        $refNamespaces = ['refs/heads'];
+
+        if ($includeRemote) {
+            $refNamespaces[] = 'refs/remotes';
+        }
+
+        $output = $this->executeOrFail($resolvedPath, ['for-each-ref', '--format='.$format, ...$refNamespaces]);
 
         $branches = [];
 
         foreach ($this->splitLines($output) as $line) {
             $columns = explode(self::FIELD_SEPARATOR, $line);
 
-            if (count($columns) < 4) {
+            if (count($columns) < 6) {
                 continue;
             }
 
-            [$name, $headCommit, $committedAtRaw, $headMarker] = $columns;
-            $isMerged = $defaultBranch !== null
+            [$fullRef, $name, $headCommit, $committedAtRaw, $headMarker, $symref] = $columns;
+            $isRemote = str_starts_with($fullRef, 'refs/remotes/');
+
+            if ($isRemote && ($symref !== '' || str_ends_with($name, '/HEAD'))) {
+                continue;
+            }
+
+            $isMerged = ! $isRemote
+                && $defaultBranch !== null
                 && $name !== $defaultBranch
                 && in_array($name, $mergedBranchNames, true);
 
             $branches[] = new GitBranchRecord(
                 name: $name,
                 headCommit: $headCommit !== '' ? $headCommit : null,
-                isRemote: false,
+                isRemote: $isRemote,
                 isMerged: $isMerged,
-                isCurrent: trim($headMarker) === '*',
+                isCurrent: ! $isRemote && trim($headMarker) === '*',
                 lastCommitAt: $committedAtRaw !== '' ? CarbonImmutable::parse($committedAtRaw) : null,
             );
         }

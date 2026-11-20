@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Repositories\Models;
 
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Commits\Models\Commit;
 use App\Domain\Projects\Models\Project;
 use App\Domain\Worktrees\Models\Worktree;
 use Carbon\CarbonImmutable;
@@ -83,5 +84,14 @@ class Repository extends Model
     public function worktrees(): HasMany
     {
         return $this->hasMany(Worktree::class);
+    }
+
+    /**
+     * @return HasMany<Commit, $this>
+     */
+    public function commits(): HasMany
+    {
+        return $this->hasMany(Commit::class)
+            ->orderByDesc('committed_at');
     }
 }
