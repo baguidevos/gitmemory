@@ -54,6 +54,19 @@ final class NativeGitClient implements GitClientInterface
         return PathNormalizer::resolveExistingDirectory(trim($output));
     }
 
+    public function getHooksDirectory(string $path): string
+    {
+        $resolvedPath = $this->ensureRepositoryDirectory($path);
+        $output = $this->executeOrFail($resolvedPath, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks']);
+        $hooksPath = trim($output);
+
+        if (! is_dir($hooksPath)) {
+            mkdir($hooksPath, 0775, true);
+        }
+
+        return PathNormalizer::resolveExistingDirectory($hooksPath);
+    }
+
     public function getDefaultBranch(string $path): ?string
     {
         $resolvedPath = $this->ensureRepositoryDirectory($path);

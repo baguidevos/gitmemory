@@ -22,8 +22,10 @@ final class BranchDiscoveryService
         private readonly GitClientInterface $gitClient,
     ) {}
 
-    public function discoverForRepository(Repository $repository): BranchDiscoveryReport
-    {
+    public function discoverForRepository(
+        Repository $repository,
+        bool $includeRemoteBranches = false,
+    ): BranchDiscoveryReport {
         if (! $this->gitClient->isRepository($repository->path)) {
             $repository->forceFill(['is_available' => false])->save();
 
@@ -32,7 +34,7 @@ final class BranchDiscoveryService
 
         $observedAt = CarbonImmutable::now();
         $defaultBranch = $this->gitClient->getDefaultBranch($repository->path);
-        $gitBranches = $this->gitClient->getBranches($repository->path);
+        $gitBranches = $this->gitClient->getBranches($repository->path, $includeRemoteBranches);
         $gitWorktrees = $this->gitClient->getWorktrees($repository->path);
 
         return DB::transaction(function () use (

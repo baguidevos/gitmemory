@@ -17,6 +17,8 @@ interface GitClientInterface
 
     public function getGitDirectory(string $path): string;
 
+    public function getHooksDirectory(string $path): string;
+
     public function getDefaultBranch(string $path): ?string;
 
     public function getRemoteUrl(string $path, string $remote = 'origin'): ?string;

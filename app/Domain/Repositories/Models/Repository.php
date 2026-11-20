@@ -6,6 +6,7 @@ namespace App\Domain\Repositories\Models;
 
 use App\Domain\Branches\Models\Branch;
 use App\Domain\Commits\Models\Commit;
+use App\Domain\Events\Models\GitEvent;
 use App\Domain\Projects\Models\Project;
 use App\Domain\Worktrees\Models\Worktree;
 use Carbon\CarbonImmutable;
@@ -93,5 +94,14 @@ class Repository extends Model
     {
         return $this->hasMany(Commit::class)
             ->orderByDesc('committed_at');
+    }
+
+    /**
+     * @return HasMany<GitEvent, $this>
+     */
+    public function gitEvents(): HasMany
+    {
+        return $this->hasMany(GitEvent::class)
+            ->orderByDesc('occurred_at');
     }
 }
