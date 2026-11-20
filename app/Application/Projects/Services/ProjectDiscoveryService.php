@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use FilesystemIterator;
 use Illuminate\Support\Str;
 use SplFileInfo;
+use UnexpectedValueException;
 
 final class ProjectDiscoveryService
 {
@@ -110,14 +111,24 @@ final class ProjectDiscoveryService
             return;
         }
 
-        $iterator = new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS);
+        try {
+            $iterator = new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS);
+        } catch (UnexpectedValueException) {
+            return;
+        }
 
         foreach ($iterator as $entry) {
             if (! $entry instanceof SplFileInfo || ! $entry->isDir() || $entry->isLink()) {
                 continue;
             }
 
-            if (in_array($entry->getFilename(), $ignoredDirectories, true)) {
+            $folderName = $entry->getFilename();
+
+            if (
+                str_starts_with($folderName, '.')
+                || in_array($folderName, $ignoredDirectories, true)
+                || in_array(strtolower($folderName), ['appdata', 'windows', 'program files', 'program files (x86)', 'programdata', '$recycle.bin', 'system volume information'], true)
+            ) {
                 continue;
             }
 
