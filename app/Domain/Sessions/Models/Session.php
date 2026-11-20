@@ -47,6 +47,8 @@ class Session extends Model
         'worktree_id',
         'branch_id',
         'status',
+        'initiated_by',
+        'agent_connection_id',
         'objective',
         'summary',
         'summary_details',

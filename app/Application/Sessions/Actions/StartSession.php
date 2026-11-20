@@ -20,6 +20,8 @@ final class StartSession
         Worktree $worktree,
         ?Branch $branch = null,
         ?string $objective = null,
+        string $initiatedBy = 'human',
+        ?string $agentConnectionId = null,
     ): Session {
         $resolvedWorktree = Worktree::query()->with('branch')->find($worktree->id);
 
@@ -44,9 +46,17 @@ final class StartSession
         }
 
         $normalizedObjective = $objective !== null && trim($objective) !== '' ? trim($objective) : null;
+        $normalizedInitiator = in_array($initiatedBy, ['human', 'agent', 'system'], true) ? $initiatedBy : 'human';
         $startedAt = CarbonImmutable::now();
 
-        return DB::transaction(function () use ($resolvedWorktree, $resolvedBranch, $normalizedObjective, $startedAt): Session {
+        return DB::transaction(function () use (
+            $resolvedWorktree,
+            $resolvedBranch,
+            $normalizedObjective,
+            $normalizedInitiator,
+            $agentConnectionId,
+            $startedAt,
+        ): Session {
             $hasActiveSession = Session::query()
                 ->where('worktree_id', $resolvedWorktree->id)
                 ->where('status', SessionStatus::Active->value)
@@ -61,6 +71,8 @@ final class StartSession
                     'worktree_id' => $resolvedWorktree->id,
                     'branch_id' => $resolvedBranch->id,
                     'status' => SessionStatus::Active,
+                    'initiated_by' => $normalizedInitiator,
+                    'agent_connection_id' => $agentConnectionId,
                     'objective' => $normalizedObjective,
                     'started_at' => $startedAt,
                     'last_activity_at' => $startedAt,

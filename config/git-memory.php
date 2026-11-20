@@ -64,4 +64,15 @@ return [
         'max_per_page' => (int) env('GIT_MEMORY_API_MAX_PER_PAGE', 100),
         'local_user_email' => env('GIT_MEMORY_LOCAL_USER_EMAIL', 'local@git-memory.local'),
     ],
+
+    'mcp' => [
+        'enabled' => (bool) env('GIT_MEMORY_MCP_ENABLED', true),
+        'http_path' => env('GIT_MEMORY_MCP_HTTP_PATH', '/mcp'),
+        'stdio_handle' => env('GIT_MEMORY_MCP_STDIO_HANDLE', 'git-memory'),
+        'stdio_abilities' => env('GIT_MEMORY_MCP_STDIO_ABILITIES', 'read,write'),
+        'stdio_token' => env('GIT_MEMORY_MCP_TOKEN'),
+        'default_agent_name' => env('GIT_MEMORY_MCP_AGENT_NAME', 'local-mcp-agent'),
+        'max_results' => (int) env('GIT_MEMORY_MCP_MAX_RESULTS', 50),
+        'activity_retention_days' => (int) env('GIT_MEMORY_MCP_LOG_RETENTION_DAYS', 30),
+    ],
 ];
