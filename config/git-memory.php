@@ -56,4 +56,12 @@ return [
         'resume_recent_commits_limit' => (int) env('GIT_MEMORY_RESUME_COMMITS_LIMIT', 10),
         'resume_recent_events_limit' => (int) env('GIT_MEMORY_RESUME_EVENTS_LIMIT', 15),
     ],
+
+    'api' => [
+        'allow_remote' => (bool) env('GIT_MEMORY_API_ALLOW_REMOTE', false),
+        'rate_limit_per_minute' => (int) env('GIT_MEMORY_API_RATE_LIMIT', 120),
+        'default_per_page' => (int) env('GIT_MEMORY_API_DEFAULT_PER_PAGE', 15),
+        'max_per_page' => (int) env('GIT_MEMORY_API_MAX_PER_PAGE', 100),
+        'local_user_email' => env('GIT_MEMORY_LOCAL_USER_EMAIL', 'local@git-memory.local'),
+    ],
 ];

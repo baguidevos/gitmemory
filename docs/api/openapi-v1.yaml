@@ -1,0 +1,225 @@
+openapi: 3.1.0
+info:
+  title: Git Memory Local REST API
+  version: 1.0.0
+  description: Local-first REST API v1 for Git Memory projects, repositories, worktrees, branches, versioned memory, tasks, notes, development sessions, git events, and FTS5 search.
+servers:
+  - url: http://127.0.0.1:8000/api/v1
+    description: Local Laravel server (loopback only by default)
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Sanctum personal access token created via `php artisan git-memory:token:create` with abilities `read`, `write`, `sync`.
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        error_code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+paths:
+  /projects:
+    get:
+      summary: List tracked projects (ability: read)
+      responses:
+        '200': { description: Paginated project list }
+  /projects/{project}:
+    get:
+      summary: Get a single project (ability: read)
+      responses:
+        '200': { description: Project detail }
+        '404': { description: Not found }
+  /projects/{project}/repositories:
+    get:
+      summary: List repositories of a project (ability: read)
+      responses:
+        '200': { description: Paginated repository list }
+  /repositories:
+    get:
+      summary: List all tracked repositories (ability: read)
+      responses:
+        '200': { description: Paginated repository list }
+  /repositories/{repository}:
+    get:
+      summary: Get repository detail (ability: read)
+      responses:
+        '200': { description: Repository detail }
+  /repositories/{repository}/worktrees:
+    get:
+      summary: List worktrees of a repository (ability: read)
+      responses:
+        '200': { description: Paginated worktree list }
+  /repositories/{repository}/sync:
+    post:
+      summary: Trigger full repository synchronization (ability: sync)
+      responses:
+        '200': { description: Synchronization report }
+        '403': { description: Missing sync ability }
+  /worktrees:
+    get:
+      summary: List all worktrees (ability: read)
+      responses:
+        '200': { description: Paginated worktree list }
+  /worktrees/{worktree}:
+    get:
+      summary: Get worktree detail (ability: read)
+      responses:
+        '200': { description: Worktree detail }
+  /worktrees/{worktree}/branches:
+    get:
+      summary: List active branches of the worktree repository (ability: read)
+      responses:
+        '200': { description: Paginated branch list }
+  /worktrees/{worktree}/sessions:
+    get:
+      summary: List development sessions for a worktree (ability: read)
+      responses:
+        '200': { description: Paginated session list }
+    post:
+      summary: Start a new active development session on a worktree (ability: write)
+      responses:
+        '201': { description: Session started }
+        '409': { description: Active session already exists on worktree }
+        '422': { description: Invalid worktree or payload }
+  /branches:
+    get:
+      summary: List branches with optional repository_id, status, include_deleted filters (ability: read)
+      responses:
+        '200': { description: Paginated branch list }
+  /branches/{branch}:
+    get:
+      summary: Get branch detail (ability: read)
+      responses:
+        '200': { description: Branch detail }
+  /branches/{branch}/commits:
+    get:
+      summary: List commits observed on a branch (ability: read)
+      responses:
+        '200': { description: Paginated commit list }
+  /branches/{branch}/memory:
+    get:
+      summary: Get current branch memory snapshot (ability: read)
+      responses:
+        '200': { description: Current branch memory or null }
+    put:
+      summary: Create or update branch memory with optimistic version control (ability: write)
+      responses:
+        '200': { description: New memory version created }
+        '409': { description: Optimistic version conflict }
+        '422': { description: Validation error }
+  /branches/{branch}/memory/versions:
+    get:
+      summary: List immutable memory version history for a branch (ability: read)
+      responses:
+        '200': { description: Paginated memory versions }
+  /branches/{branch}/resume-context:
+    get:
+      summary: Build structured branch resume context (ability: read)
+      responses:
+        '200': { description: BranchResumeContext schema v1 }
+  /branches/{branch}/tasks:
+    get:
+      summary: List tasks of a branch with status, priority, search filters (ability: read)
+      responses:
+        '200': { description: Paginated task list }
+    post:
+      summary: Create a task on a branch (ability: write)
+      responses:
+        '201': { description: Task created }
+        '422': { description: Validation error }
+  /tasks/{task}:
+    get:
+      summary: Get task detail (ability: read)
+      responses:
+        '200': { description: Task detail }
+    patch:
+      summary: Update a task (ability: write)
+      responses:
+        '200': { description: Task updated }
+    delete:
+      summary: Delete a task (ability: write)
+      responses:
+        '204': { description: Task deleted }
+  /branches/{branch}/notes:
+    get:
+      summary: List notes of a branch (ability: read)
+      responses:
+        '200': { description: Paginated note list }
+    post:
+      summary: Create a note on a branch, optionally linked to a session (ability: write)
+      responses:
+        '201': { description: Note created }
+        '422': { description: Validation or session-branch mismatch }
+  /notes/{note}:
+    get:
+      summary: Get note detail (ability: read)
+      responses:
+        '200': { description: Note detail }
+    patch:
+      summary: Update a note (ability: write)
+      responses:
+        '200': { description: Note updated }
+    delete:
+      summary: Delete a note (ability: write)
+      responses:
+        '204': { description: Note deleted }
+  /sessions:
+    get:
+      summary: List development sessions with worktree_id, branch_id, status filters (ability: read)
+      responses:
+        '200': { description: Paginated session list }
+  /sessions/{session}:
+    get:
+      summary: Get session detail including calculated durations (ability: read)
+      responses:
+        '200': { description: Session detail }
+  /sessions/{session}/pause:
+    post:
+      summary: Pause an active session (ability: write)
+      responses:
+        '200': { description: Session paused }
+        '409': { description: Invalid session transition }
+  /sessions/{session}/resume:
+    post:
+      summary: Resume a paused session (ability: write)
+      responses:
+        '200': { description: Session resumed }
+        '409': { description: Invalid transition or active session conflict }
+  /sessions/{session}/complete:
+    post:
+      summary: Complete an active or paused session (ability: write)
+      responses:
+        '200': { description: Session completed }
+        '409': { description: Invalid session transition }
+  /sessions/{session}/summary:
+    patch:
+      summary: Update structured session summary (ability: write)
+      responses:
+        '200': { description: Session summary updated }
+        '422': { description: Empty or invalid summary }
+  /git-events:
+    get:
+      summary: List recorded git events with repository/worktree/branch/type/processed/date filters (ability: read)
+      responses:
+        '200': { description: Paginated git events }
+  /git-events/{event}:
+    get:
+      summary: Get git event detail (ability: read)
+      responses:
+        '200': { description: Git event detail }
+  /search:
+    get:
+      summary: Full-text FTS5 search across branch memories, notes, and tasks (ability: read)
+      responses:
+        '200': { description: Ranked FTS5 search hits }

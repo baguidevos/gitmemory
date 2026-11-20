@@ -11,10 +11,24 @@ use App\Infrastructure\Search\Contracts\MemorySearchIndexInterface;
 use App\Infrastructure\Search\Fts5MemorySearchIndex;
 use App\Infrastructure\Watcher\Adapters\NodeFsRepositoryWatcher;
 use App\Infrastructure\Watcher\Contracts\RepositoryWatcherInterface;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 final class GitMemoryServiceProvider extends ServiceProvider
 {
+    public function boot(): void
+    {
+        RateLimiter::for('api-local', function (Request $request): Limit {
+            $configured = config('git-memory.api.rate_limit_per_minute', 120);
+            $perMinute = is_numeric($configured) ? max(10, (int) $configured) : 120;
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip() ?? 'local';
+
+            return Limit::perMinute($perMinute)->by((string) $key);
+        });
+    }
+
     public function register(): void
     {
         $this->app->singleton(GitClientInterface::class, function (): GitClientInterface {
