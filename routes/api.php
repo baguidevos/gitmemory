@@ -5,6 +5,7 @@ use App\Http\Api\V1\Controllers\BranchMemoryController;
 use App\Http\Api\V1\Controllers\GitEventController;
 use App\Http\Api\V1\Controllers\NoteController;
 use App\Http\Api\V1\Controllers\ProjectController;
+use App\Http\Api\V1\Controllers\ProposalController;
 use App\Http\Api\V1\Controllers\RepositoryController;
 use App\Http\Api\V1\Controllers\SearchController;
 use App\Http\Api\V1\Controllers\SessionController;
@@ -50,6 +51,9 @@ Route::prefix('v1')
             Route::get('/git-events/{event}', [GitEventController::class, 'show'])->whereUuid('event');
 
             Route::get('/search', [SearchController::class, 'index']);
+
+            Route::get('/proposals', [ProposalController::class, 'index']);
+            Route::get('/proposals/{proposal}', [ProposalController::class, 'show'])->whereUuid('proposal');
         });
 
         // Write endpoints (require "write" ability)
@@ -69,6 +73,15 @@ Route::prefix('v1')
             Route::post('/sessions/{session}/resume', [SessionController::class, 'resume'])->whereUuid('session');
             Route::post('/sessions/{session}/complete', [SessionController::class, 'complete'])->whereUuid('session');
             Route::patch('/sessions/{session}/summary', [SessionController::class, 'updateSummary'])->whereUuid('session');
+
+            Route::post('/proposals', [ProposalController::class, 'store']);
+        });
+
+        // Approval endpoints (require dedicated human "approve" ability)
+        Route::middleware('api.ability:approve')->group(function (): void {
+            Route::post('/proposals/{proposal}/approve', [ProposalController::class, 'approve'])->whereUuid('proposal');
+            Route::post('/proposals/{proposal}/reject', [ProposalController::class, 'reject'])->whereUuid('proposal');
+            Route::post('/proposals/{proposal}/apply', [ProposalController::class, 'apply'])->whereUuid('proposal');
         });
 
         // Sync endpoints (require "sync" ability)

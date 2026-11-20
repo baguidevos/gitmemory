@@ -15,11 +15,15 @@ use App\Mcp\Resources\BranchTasksResource;
 use App\Mcp\Resources\ProjectsListResource;
 use App\Mcp\Tools\CompleteSessionTool;
 use App\Mcp\Tools\CreateNoteTool;
+use App\Mcp\Tools\CreateProposalTool;
 use App\Mcp\Tools\CreateTaskTool;
 use App\Mcp\Tools\GetBranchMemoryTool;
+use App\Mcp\Tools\GetProposalStatusTool;
+use App\Mcp\Tools\GetProposalTool;
 use App\Mcp\Tools\ListBranchesTool;
 use App\Mcp\Tools\ListGitEventsTool;
 use App\Mcp\Tools\ListProjectsTool;
+use App\Mcp\Tools\ListProposalsTool;
 use App\Mcp\Tools\ListTasksTool;
 use App\Mcp\Tools\PauseSessionTool;
 use App\Mcp\Tools\PrepareBranchResumeTool;
@@ -61,6 +65,10 @@ final class GitMemoryServer extends Server
         UpdateSessionSummaryTool::class,
         ListGitEventsTool::class,
         SyncRepositoryTool::class,
+        CreateProposalTool::class,
+        ListProposalsTool::class,
+        GetProposalTool::class,
+        GetProposalStatusTool::class,
     ];
 
     /**

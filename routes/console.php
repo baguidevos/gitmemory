@@ -45,3 +45,7 @@ Schedule::job(new CleanupOldGitEventsJob)
     ->name('git-memory:cleanup-old-events')
     ->daily()
     ->withoutOverlapping();
+
+Schedule::command('git-memory:proposals:expire')
+    ->hourly()
+    ->withoutOverlapping();

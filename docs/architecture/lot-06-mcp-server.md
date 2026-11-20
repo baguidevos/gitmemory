@@ -25,7 +25,8 @@
 
 ## 3. Catalogue exposé
 
-- **17 Tools** : `list_projects`, `list_branches`, `prepare_branch_resume`, `get_branch_memory`, `search_memory`, `list_tasks`, `list_git_events` (`read`) ; `create_note`, `create_task`, `update_task`, `update_branch_memory`, `start_session`, `pause_session`, `resume_session`, `complete_session`, `update_session_summary` (`write`) ; `sync_repository` (`sync`).
+- **21 Tools** : `list_projects`, `list_branches`, `prepare_branch_resume`, `get_branch_memory`, `search_memory`, `list_tasks`, `list_git_events`, `list_proposals`, `get_proposal`, `get_proposal_status` (`read`) ; `create_note`, `create_task`, `update_task`, `update_branch_memory`, `start_session`, `pause_session`, `resume_session`, `complete_session`, `update_session_summary`, `create_proposal` (`write`) ; `sync_repository` (`sync`).
+  - Note Lot 07 : aucun outil MCP d'approbation, de rejet ou d'application humaine n'est exposé. Lorsque `GIT_MEMORY_MCP_REQUIRE_PROPOSALS=true`, `update_branch_memory` refuse les écritures directes et redirige l'agent vers `create_proposal`.
 - **5 Resources (lecture seule)** : `git-memory://projects`, `git-memory://branches/{branch_id}/resume-context`, `git-memory://branches/{branch_id}/memory`, `git-memory://branches/{branch_id}/tasks`, `git-memory://branches/{branch_id}/notes`.
 - **4 Prompts** : `resume_development`, `analyze_branch`, `end_development_session`, `document_technical_decision`.
 

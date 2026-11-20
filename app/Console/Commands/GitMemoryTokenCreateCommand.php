@@ -12,11 +12,11 @@ use Illuminate\Support\Str;
 final class GitMemoryTokenCreateCommand extends Command
 {
     /** @var list<string> */
-    private const array ALLOWED_ABILITIES = ['read', 'write', 'sync'];
+    private const array ALLOWED_ABILITIES = ['read', 'write', 'sync', 'approve'];
 
     protected $signature = 'git-memory:token:create
         {name : Human-readable token name (e.g. local-mcp, cli-script)}
-        {--abilities=read,write,sync : Comma-separated token abilities (read,write,sync)}';
+        {--abilities=read,write,sync : Comma-separated token abilities (read,write,sync,approve)}';
 
     protected $description = 'Create a local Sanctum personal access token for the Git Memory REST API.';
 

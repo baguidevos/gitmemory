@@ -41,6 +41,10 @@ final class UpdateBranchMemoryTool extends Tool
             toolName: 'update_branch_memory',
             requiredAbility: 'write',
             operation: function (McpExecutionContext $context) use ($request): Response|ResponseFactory {
+                if (config('git-memory.mcp.require_proposals_for_durable_writes', false) === true) {
+                    return Response::error('[PROPOSAL_REQUIRED] Direct durable branch memory writes are disabled for MCP agents. Use create_proposal with proposal_type "branch_memory_update" instead.');
+                }
+
                 $validated = $request->validate([
                     'branch_id' => ['required', 'uuid'],
                     'objective' => ['sometimes', 'nullable', 'string', 'max:2000'],

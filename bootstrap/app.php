@@ -2,6 +2,8 @@
 
 use App\Domain\Memory\Enums\MemoryErrorCode;
 use App\Domain\Memory\Exceptions\MemoryException;
+use App\Domain\Proposals\Enums\ProposalErrorCode;
+use App\Domain\Proposals\Exceptions\ProposalException;
 use App\Domain\Sessions\Enums\SessionErrorCode;
 use App\Domain\Sessions\Exceptions\SessionException;
 use App\Http\Api\V1\Middleware\EnsureLocalApiHost;
@@ -74,6 +76,29 @@ return Application::configure(basePath: dirname(__DIR__))
                 GitErrorCode::InvalidPath, GitErrorCode::InvalidReference => 422,
                 GitErrorCode::NotARepository => 409,
                 GitErrorCode::CommandFailed, GitErrorCode::CommandTimeout => 503,
+            };
+
+            return response()->json([
+                'message' => $exception->getMessage(),
+                'error_code' => $exception->errorCode->value,
+            ], $status);
+        });
+
+        $exceptions->render(function (ProposalException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            $status = match ($exception->errorCode) {
+                ProposalErrorCode::NotFound, ProposalErrorCode::TargetNotFound => 404,
+                ProposalErrorCode::Unauthorized => 403,
+                ProposalErrorCode::PayloadInvalid => 422,
+                ProposalErrorCode::AlreadyReviewed,
+                ProposalErrorCode::Expired,
+                ProposalErrorCode::NotApproved,
+                ProposalErrorCode::AlreadyApplied,
+                ProposalErrorCode::Conflict => 409,
+                ProposalErrorCode::ApplicationFailed => 500,
             };
 
             return response()->json([

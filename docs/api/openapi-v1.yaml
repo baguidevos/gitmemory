@@ -13,7 +13,7 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: Sanctum personal access token created via `php artisan git-memory:token:create` with abilities `read`, `write`, `sync`.
+      description: Sanctum personal access token created via `php artisan git-memory:token:create` with abilities `read`, `write`, `sync`, `approve`.
   schemas:
     ErrorResponse:
       type: object
@@ -223,3 +223,42 @@ paths:
       summary: Full-text FTS5 search across branch memories, notes, and tasks (ability: read)
       responses:
         '200': { description: Ranked FTS5 search hits }
+  /proposals:
+    get:
+      summary: List AI proposals with optional status, proposal_type, target_type, target_id, agent_connection_id filters (ability: read)
+      responses:
+        '200': { description: Paginated AI proposal list }
+    post:
+      summary: Create a pending AI proposal without mutating target business entities (ability: write)
+      responses:
+        '201': { description: AI proposal created in pending state }
+        '404': { description: Target entity not found }
+        '422': { description: Invalid proposal type, payload, or unknown fields }
+  /proposals/{proposal}:
+    get:
+      summary: Get AI proposal detail including immutable audit events (ability: read)
+      responses:
+        '200': { description: AI proposal detail }
+        '404': { description: Proposal not found }
+  /proposals/{proposal}/approve:
+    post:
+      summary: Approve a pending AI proposal as an authorized human (ability: approve)
+      responses:
+        '200': { description: Proposal approved }
+        '403': { description: Missing approve ability or unauthorized actor }
+        '409': { description: Proposal already reviewed, expired, or superseded by target conflict }
+  /proposals/{proposal}/reject:
+    post:
+      summary: Reject a pending AI proposal with optional reason as an authorized human (ability: approve)
+      responses:
+        '200': { description: Proposal rejected }
+        '403': { description: Missing approve ability or unauthorized actor }
+        '409': { description: Proposal already reviewed }
+  /proposals/{proposal}/apply:
+    post:
+      summary: Atomically apply an approved AI proposal exactly once to target business data (ability: approve)
+      responses:
+        '200': { description: Proposal applied to business entity }
+        '403': { description: Missing approve ability or unauthorized actor }
+        '409': { description: Proposal not approved, already applied, or superseded by conflict }
+        '500': { description: Application failed (proposal marked failed) }

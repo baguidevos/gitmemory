@@ -10,6 +10,7 @@ use App\Domain\Agents\Enums\AgentTransport;
 use App\Domain\Agents\Models\AgentActivityLog;
 use App\Domain\Agents\Models\AgentConnection;
 use App\Domain\Memory\Exceptions\MemoryException;
+use App\Domain\Proposals\Exceptions\ProposalException;
 use App\Domain\Sessions\Exceptions\SessionException;
 use App\Infrastructure\Git\Exceptions\GitException;
 use App\Models\User;
@@ -162,6 +163,19 @@ final class McpToolExecutor
 
             return Response::error(sprintf('[%s] %s', $exception->errorCode->value, $exception->getMessage()));
         } catch (GitException $exception) {
+            $this->recordActivity(
+                connection: $context->connection,
+                activityType: $activityType,
+                targetName: $targetName,
+                status: AgentActivityStatus::Failure,
+                errorCode: $exception->errorCode->value,
+                durationMs: $this->elapsedMs($startedAtNs),
+                subjectType: $subjectType,
+                subjectId: $subjectId,
+            );
+
+            return Response::error(sprintf('[%s] %s', $exception->errorCode->value, $exception->getMessage()));
+        } catch (ProposalException $exception) {
             $this->recordActivity(
                 connection: $context->connection,
                 activityType: $activityType,

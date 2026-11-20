@@ -74,5 +74,11 @@ return [
         'default_agent_name' => env('GIT_MEMORY_MCP_AGENT_NAME', 'local-mcp-agent'),
         'max_results' => (int) env('GIT_MEMORY_MCP_MAX_RESULTS', 50),
         'activity_retention_days' => (int) env('GIT_MEMORY_MCP_LOG_RETENTION_DAYS', 30),
+        'require_proposals_for_durable_writes' => (bool) env('GIT_MEMORY_MCP_REQUIRE_PROPOSALS', false),
+    ],
+
+    'proposals' => [
+        'default_ttl_hours' => (int) env('GIT_MEMORY_PROPOSAL_TTL_HOURS', 72),
+        'max_payload_bytes' => (int) env('GIT_MEMORY_PROPOSAL_MAX_PAYLOAD_BYTES', 32768),
     ],
 ];
