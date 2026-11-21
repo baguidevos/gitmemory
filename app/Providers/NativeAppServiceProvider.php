@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Infrastructure\Desktop\DesktopRuntimeManager;
+use App\Infrastructure\Desktop\DesktopUpdateManager;
 use Native\Desktop\Contracts\ProvidesPhpIni;
 use Native\Desktop\Facades\Menu;
 use Native\Desktop\Facades\Window;
@@ -12,6 +14,8 @@ final class NativeAppServiceProvider implements ProvidesPhpIni
 {
     public function boot(): void
     {
+        app(DesktopRuntimeManager::class)->boot();
+
         Menu::create(
             Menu::app(),
             Menu::make(
@@ -36,6 +40,9 @@ final class NativeAppServiceProvider implements ProvidesPhpIni
             ->minWidth(960)
             ->minHeight(640)
             ->rememberState();
+
+        // Non-blocking silent background update check (auto-downloads when available).
+        app(DesktopUpdateManager::class)->checkForUpdates();
     }
 
     /**
@@ -45,7 +52,7 @@ final class NativeAppServiceProvider implements ProvidesPhpIni
     {
         return [
             'memory_limit' => '512M',
-            'max_execution_time' => '60',
+            'max_execution_time' => '120',
         ];
     }
 }

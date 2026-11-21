@@ -186,6 +186,8 @@
                 </div>
             </header>
 
+            <livewire:desktop.update-banner />
+
             <main class="flex-1 p-4 lg:p-6">
                 <div class="mx-auto max-w-7xl">
                     {{ $slot }}

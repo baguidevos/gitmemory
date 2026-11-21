@@ -164,6 +164,8 @@ final class GitHookInstaller
         $backupSuffix = self::BACKUP_SUFFIX;
         $marker = self::MANAGED_MARKER;
 
+        $envExports = $this->buildDesktopEnvironmentPrefix();
+
         return <<<SH
 #!/bin/sh
 {$marker}
@@ -181,11 +183,32 @@ elif [ -f "\$ORIG_HOOK" ]; then
     ORIG_STATUS=\$?
 fi
 
-{$escapedPhp} {$escapedArtisan} git-memory:hook-ingest --hook={$escapedHook} --repo={$escapedRepo} -- "\$@" >/dev/null 2>&1 || true
+{$envExports}{$escapedPhp} {$escapedArtisan} git-memory:hook-ingest --hook={$escapedHook} --repo={$escapedRepo} -- "\$@" >/dev/null 2>&1 || true
 
 exit \$ORIG_STATUS
 
 SH;
+    }
+
+    private function buildDesktopEnvironmentPrefix(): string
+    {
+        if (! (bool) config('nativephp-internal.running', false)) {
+            return '';
+        }
+
+        $parts = ['NATIVEPHP_RUNNING=true'];
+        $dbPath = config('nativephp-internal.database_path');
+        $storagePath = config('nativephp-internal.storage_path');
+
+        if (is_string($dbPath) && trim($dbPath) !== '') {
+            $parts[] = 'NATIVEPHP_DATABASE_PATH='.$this->quoteForPosixShell($this->toPosixPath($dbPath));
+        }
+
+        if (is_string($storagePath) && trim($storagePath) !== '') {
+            $parts[] = 'NATIVEPHP_STORAGE_PATH='.$this->quoteForPosixShell($this->toPosixPath($storagePath));
+        }
+
+        return implode(' ', $parts).' ';
     }
 
     private function quoteForPosixShell(string $value): string

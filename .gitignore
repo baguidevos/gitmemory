@@ -1,6 +1,9 @@
 /.phpunit.cache
 /node_modules
 /public/build
+/nativephp/
+/releases/**/*.exe
+/releases/**/*.blockmap
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage

@@ -25,5 +25,5 @@ it('configures NativePHP Desktop main window, navigation menu, and php.ini direc
 
     expect($provider->phpIni())
         ->toHaveKey('memory_limit', '512M')
-        ->toHaveKey('max_execution_time', '60');
+        ->toHaveKey('max_execution_time', '120');
 });
