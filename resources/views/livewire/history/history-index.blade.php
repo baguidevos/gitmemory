@@ -31,7 +31,7 @@
                                 {{ $event->branch->name }}
                             </a>
                         @endif
-                        <span class="text-slate-400">· source : {{ $event->source->value }}</span>
+                        <span class="text-slate-400">· source : {{ is_string($event->payload['source'] ?? null) ? $event->payload['source'] : 'git' }}</span>
                     </div>
                     <span class="text-slate-500">{{ $event->occurred_at->format('Y-m-d H:i:s') }}</span>
                 </div>

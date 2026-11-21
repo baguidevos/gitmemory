@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Agents\Models\AgentConnection;
 use App\Domain\Branches\Models\Branch;
+use App\Domain\Events\Models\GitEvent;
 use App\Domain\Projects\Models\Project;
 use App\Domain\Proposals\Models\AiProposal;
 use App\Domain\Repositories\Models\Repository;
@@ -53,6 +54,7 @@ it('renders all main application pages for an authenticated local human without 
     $session = Session::factory()->for($worktree)->for($branch)->create();
     $proposal = AiProposal::factory()->create(['target_id' => $branch->id, 'title' => 'Proposition UI']);
     AgentConnection::factory()->create(['agent_key' => 'claude-local']);
+    GitEvent::factory()->for($repository)->create(['branch_id' => $branch->id, 'worktree_id' => $worktree->id]);
 
     $this->actingAs($user);
 
